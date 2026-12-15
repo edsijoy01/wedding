@@ -1,0 +1,48 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Invitation</title><link rel=stylesheet href=common.css>
+<style>
+#stage{position:relative;height:100svh;overflow:hidden;background:#000}
+.pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;filter:saturate(.8) brightness(.8) sepia(.25) hue-rotate(-20deg)}
+.shade{position:absolute;inset:0;background:radial-gradient(70% 55% at 50% 65%,transparent 0,#1a0006cc 100%),linear-gradient(#000d,transparent 45%,#000c)}
+.cur{position:absolute;top:0;bottom:0;width:50.5%;z-index:3;transition:transform 2.6s cubic-bezier(.65,0,.25,1);background:repeating-linear-gradient(90deg,#4a0004 0,#d0141c 5%,#8a060b 9%,#e0242b 13%,#5a0006 17%);box-shadow:inset 0 -60px 80px #0008,inset 0 60px 80px #0006}
+#cl{left:0;transform-origin:left}#cr{right:0;transform-origin:right}.open #cl{transform:translateX(-100%) scaleX(.5)}.open #cr{transform:translateX(100%) scaleX(.5)}
+.copy{position:absolute;z-index:5;top:7svh;left:0;right:0;text-align:center;padding:0 20px;opacity:0;transition:opacity 2.5s .8s;text-shadow:0 2px 20px #000}.open .copy{opacity:1}
+.copy small{font-size:17px;letter-spacing:.04em;font-style:italic}.copy h1{font-size:clamp(54px,16vw,84px);line-height:1;margin:6px 0}.copy h1 span{display:block}.copy h1 em{font:italic 40px 'Pinyon Script';display:block;margin:-4px 0}.copy p{font-size:19px}
+#gl{position:absolute;inset:0;z-index:8;touch-action:none;transition:opacity 1.2s}.done #gl{opacity:0;pointer-events:none}
+#hint{position:absolute;z-index:9;left:0;right:0;bottom:12svh;text-align:center;pointer-events:none;padding:0 24px;transition:opacity .8s;text-shadow:0 2px 12px #0009}
+.done #hint{opacity:0}#hint h3{font:400 clamp(44px,13vw,64px) 'Pinyon Script';margin-top:6px}#hint p{font-size:19px;font-style:italic}#hint small{opacity:.8;font-size:17px}
+#hint.top{bottom:auto;top:9svh}
+</style></head><body class=lock>
+<div id=stage><img class=pic data-photo alt=""><div class=shade></div><div id=cl class=cur></div><div id=cr class=cur></div>
+<div class=copy><small>Together with their families</small><h1 class=script><span data-a></span><em>&amp;</em><span data-b></span></h1><p>invite you to celebrate their wedding</p><p data-date style="margin-top:8px;letter-spacing:.12em"></p></div>
+<div class=cue id=cue>Scroll down ↓</div>
+<canvas id=gl></canvas><div id=hint class=top><p>An invitation is hiding under the glitter</p></div><div id=hint2 style="position:absolute;z-index:9;left:0;right:0;bottom:13svh;text-align:center;pointer-events:none;transition:opacity .8s"><h3 class=script style="font-size:clamp(44px,13vw,64px)">Blow on the glitter</h3><small id=how></small></div></div>
+<div id=details></div><script src=config.js></script><script src=shared.js></script>
+<script>
+const cv=$("#gl"),x=cv.getContext("2d"),mk=document.createElement("canvas"),mx=mk.getContext("2d"),S=$("#stage");
+let W,H,P=[],prog=0,fin=0,mic=0,amp=0;
+function size(){const r=devicePixelRatio||1;W=cv.width=mk.width=innerWidth*r;H=cv.height=mk.height=S.clientHeight*r;
+ let g=mx.createLinearGradient(0,0,W,H);g.addColorStop(0,"#b30f1c");g.addColorStop(.5,"#5e0510");g.addColorStop(1,"#a30c18");mx.fillStyle=g;mx.fillRect(0,0,W,H);
+ P=Array.from({length:Math.min(2600,W*H/1400|0)},()=>({x:Math.random()*W,y:Math.random()*H,r:(.6+Math.random()*1.8)*r,p:Math.random()*6,s:.5+Math.random()*3}))}
+size();addEventListener("resize",()=>{if(!fin)size()});
+function erase(px,py,rad){mx.globalCompositeOperation="destination-out";const g=mx.createRadialGradient(px,py,0,px,py,rad);g.addColorStop(0,"#000");g.addColorStop(1,"#0000");mx.fillStyle=g;mx.beginPath();mx.arc(px,py,rad,0,7);mx.fill();mx.globalCompositeOperation="source-over"}
+function add(v){prog+=v;if(prog>=1&&!fin)reveal()}
+let lx=null,ly;const r0=()=>devicePixelRatio||1;
+cv.addEventListener("pointerdown",e=>{lx=e.offsetX;ly=e.offsetY;erase(lx*r0(),ly*r0(),90*r0());add(.04);startMic()});
+cv.addEventListener("pointermove",e=>{if(lx===null)return;const dx=e.offsetX-lx,dy=e.offsetY-ly;erase(e.offsetX*r0(),e.offsetY*r0(),80*r0());add(Math.hypot(dx,dy)/9000);lx=e.offsetX;ly=e.offsetY});
+addEventListener("pointerup",()=>lx=null);
+function loop(t){if(fin>1)return;x.clearRect(0,0,W,H);x.drawImage(mk,0,0);x.globalCompositeOperation="source-atop";
+ const b=amp>.09;if(b){add(amp*.012);for(let i=0;i<6;i++)erase(Math.random()*W,H*(Math.random()),110*r0())}
+ for(const p of P){const a=.35+.65*Math.abs(Math.sin(t/(300+p.s*180)+p.p));x.fillStyle=`rgba(255,${190+a*60|0},${190+a*50|0},${a})`;x.fillRect(p.x,p.y,p.r,p.r)}
+ x.globalCompositeOperation="source-over";requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+function reveal(){fin=1;document.body.classList.add("done");S.classList.add("done");setTimeout(()=>{fin=2},1400);
+ setTimeout(()=>{S.classList.add("open");setTimeout(()=>{document.body.classList.remove("lock");$("#cue").style.opacity=.8},2800)},1200+C.curtainDelay)}
+async function startMic(){if(!C.micBlow||mic)return;mic=1;try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+ const ac=new(window.AudioContext||webkitAudioContext)(),a=ac.createAnalyser(),buf=new Float32Array(a.fftSize=1024);ac.createMediaStreamSource(s).connect(a);
+ (function k(){a.getFloatTimeDomainData(buf);let q=0;for(const v of buf)q+=v*v;amp=Math.sqrt(q/buf.length);if(fin<2)requestAnimationFrame(k);else s.getTracks().forEach(t=>t.stop())})()}catch(e){mic=0}}
+$("#how").textContent=C.micBlow?"Blow into your phone, or swipe across the screen":"Swipe across the screen";
+if(C.micBlow)startMic();
+document.body.classList.add("lock");S.querySelector(".copy").style.cssText+="";
+document.querySelectorAll("#hint,#hint2").forEach(e=>{new MutationObserver(()=>{}).observe(e,{});});
+new MutationObserver(()=>{if(S.classList.contains("done"))$("#hint2").style.opacity=0}).observe(S,{attributes:true});
+</script></body></html>
